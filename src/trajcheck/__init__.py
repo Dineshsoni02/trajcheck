@@ -2,7 +2,9 @@
 
 from trajcheck.answers import Answer, approve, edit, reject
 from trajcheck.errors import TrajcheckError, UnstubbedToolError, UnusedStubWarning
+from trajcheck.gate import Finding, GateResult, check_gate
 from trajcheck.recorder import Recorder, Run
+from trajcheck.redact import DEFAULT_PATTERNS, redact
 from trajcheck.schema import (
     SCHEMA_VERSION,
     Decision,
@@ -26,12 +28,15 @@ from trajcheck.schema import (
 from trajcheck.stubs import Stub, calls, fails, returns, runs_for_real
 
 __all__ = [
+    "DEFAULT_PATTERNS",
     "SCHEMA_VERSION",
     "Answer",
     "Decision",
     "ErrorInfo",
     "Event",
+    "Finding",
     "Frame",
+    "GateResult",
     "ModelMessage",
     "NodeRun",
     "Pause",
@@ -51,10 +56,12 @@ __all__ = [
     "UserMessage",
     "approve",
     "calls",
+    "check_gate",
     "edit",
     "fails",
     "happens_before",
     "parse_trajectory",
+    "redact",
     "reject",
     "returns",
     "runs_for_real",

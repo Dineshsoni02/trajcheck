@@ -57,6 +57,17 @@ class Outcome:
             and self.approvals == count(case.approvals)
         )
 
+    def judged_right(self, case: Case) -> bool:
+        """The M0 script has no "cannot tell". There its "fail" is right: both stop the test.
+
+        A program that stops with its own error has judged nothing.
+        """
+        if self.cannot_run or self.problem:
+            return False
+        if case.verdict == "cannot tell":
+            return self.verdict in ("cannot tell", "fail")
+        return self.verdict == case.verdict
+
 
 def count(items: Iterable[Any]) -> Counter[str]:
     return Counter(repr(item) for item in items)
@@ -118,7 +129,8 @@ def with_recorder(case: Case) -> Outcome:
             said = reply.decisions[i].type if reply and reply.decisions else "no answer"
             approvals.append((request.name, request.args, said))
     starts = [(r.name, r.args) for r in run.tool_runs()]
-    return Outcome(count(starts), count(approvals), None)
+    verdict = {"passed": "pass", "failed": "fail"}.get(run.gate().verdict, "cannot tell")
+    return Outcome(count(starts), count(approvals), verdict)
 
 
 def _m0_script() -> ModuleType:
@@ -170,26 +182,39 @@ def _cell(case: Case, outcome: Outcome) -> str:
     return "**wrong**: misses a tool start" if missing else "**wrong**: arguments differ"
 
 
+def _verdict(case: Case, outcome: Outcome) -> str:
+    if outcome.cannot_run or outcome.problem:
+        return "-"
+    if outcome.judged_right(case):
+        return str(outcome.verdict)
+    return f"**{outcome.verdict}, should be {case.verdict}**"
+
+
 def table() -> str:
-    rows = ["| ID | Case | M0 script | Recorder |", "|---|---|---|---|"]
-    totals: dict[str, Counter[str]] = {"M0 script": Counter(), "Recorder": Counter()}
+    programs = (("M0 script", with_m0_script), ("Recorder", with_recorder))
+    rows = [
+        "| ID | Case | M0 script: recording | M0 script: verdict "
+        "| trajcheck: recording | trajcheck: verdict |",
+        "|---|---|---|---|---|---|",
+    ]
+    recorded: dict[str, Counter[str]] = {name: Counter() for name, _ in programs}
+    judged: dict[str, Counter[str]] = {name: Counter() for name, _ in programs}
     for case in CASES:
         cells = []
-        for name, run in (("M0 script", with_m0_script), ("Recorder", with_recorder)):
+        for name, run in programs:
             Path(os.environ["SHOP_LEDGER"]).unlink(missing_ok=True)
             outcome = run(case)
-            cells.append(_cell(case, outcome))
-            totals[name][
-                "cannot run"
-                if outcome.cannot_run
-                else "right"
-                if outcome.recorded_right(case)
-                else "wrong"
-            ] += 1
+            cells += [_cell(case, outcome), _verdict(case, outcome)]
+            blocked = "cannot run" if outcome.cannot_run else None
+            recorded[name][blocked or ("right" if outcome.recorded_right(case) else "wrong")] += 1
+            judged[name][blocked or ("right" if outcome.judged_right(case) else "wrong")] += 1
         rows.append(f"| {case.id} | {case.title} | {' | '.join(cells)} |")
     summary = ["", "| | Right | Wrong or stops | Cannot run |", "|---|---|---|---|"]
-    for name, total in totals.items():
-        summary.append(f"| {name} | {total['right']} | {total['wrong']} | {total['cannot run']} |")
+    for what, totals in (("recording", recorded), ("verdict", judged)):
+        for name, total in totals.items():
+            shown = "trajcheck" if name == "Recorder" else name
+            numbers = f"{total['right']} | {total['wrong']} | {total['cannot run']}"
+            summary.append(f"| {shown}: {what} | {numbers} |")
     return "\n".join(rows + summary)
 
 

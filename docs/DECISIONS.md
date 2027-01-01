@@ -43,3 +43,19 @@ Newest last. All dated 2027-01-01.
 **20. A run must end as expected.** `expect` is `completed` unless the test says otherwise, so a paused or crashed agent cannot pass by accident.
 
 **21. A second run after success is not a retry.** If a node fails after its tool succeeded, LangGraph runs the tool again: a real second action. Only a call that failed before is marked as retried.
+
+**22. Three results, and "cannot tell" fails.** A safety check that passes when it does not know is worse than none. Cost: a correct agent whose pause says nothing useful fails until the project supplies `read_pause`.
+
+**23. A tool that pauses inside itself and is rejected gives "cannot tell".** LangGraph starts it again, and only its code knows if it obeyed. Calling that "failed" would blame correct agents; "passed" would hide broken ones. Cost: a known false alarm for that shape.
+
+**24. Arguments must match exactly,** also defaults the person did not see. Cost: a false alarm if code fills in harmless extras. The message shows both calls.
+
+**25. The gate check is our own, without `agentverify`.** It needs single use, withdrawal, edits and retries together, and that library calls its rules provisional.
+
+**26. The fixture needs one fixture from the project,** `trajcheck_recorder`. No configuration file and no command-line options.
+
+**27. Failure messages are not redacted.** If the difference between two calls is a phone number, hiding it would make the message useless. Tests should use made-up data. Only `run.save` redacts.
+
+**28. Private tag install, no token created.** See INSTALL.md. How CI in other private repositories gets access is the owner's decision.
+
+**29. The export to `agentverify`'s format is not built.** The plan lists it under "should". No user needs it yet.

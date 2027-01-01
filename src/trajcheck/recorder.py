@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import difflib
 import json
+import os
 import warnings
 from collections.abc import Generator, Iterable, Mapping, Sequence
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Literal
 
 from langchain_core.tools import BaseTool
@@ -14,7 +16,19 @@ from langchain_core.tools import BaseTool
 from trajcheck import _langgraph as adapter
 from trajcheck.answers import Answer, ReadPause, per_request, read_standard_pause, resume_value
 from trajcheck.errors import TrajcheckError, UnusedStubWarning
-from trajcheck.schema import Event, Pause, ToolRequest, ToolRun, Trajectory
+from trajcheck.gate import GateResult, check_gate, show
+from trajcheck.redact import DEFAULT_PATTERNS, redact
+from trajcheck.schema import (
+    Event,
+    ModelMessage,
+    NodeRun,
+    Pause,
+    Resume,
+    ToolRequest,
+    ToolRun,
+    Trajectory,
+    UserMessage,
+)
 from trajcheck.stubs import Stub
 
 Status = Literal["completed", "paused", "error"]
@@ -40,6 +54,51 @@ class Run:
         """Every time a tool started, in recorded order."""
         runs = [e for e in self.events if isinstance(e, ToolRun)]
         return [r for r in runs if name is None or r.name == name]
+
+    def gate(self) -> GateResult:
+        """Judge every start of a risky tool: passed, failed or cannot tell."""
+        if not self.risky:
+            raise TrajcheckError("No tool is declared risky, so the gate check has nothing to do.")
+        return check_gate(self.trajectory, self.risky)
+
+    def assert_gated(self) -> None:
+        """Fail the test unless the gate check passed. "Cannot tell" is a failure too."""
+        __tracebackhide__ = True
+        result = self.gate()
+        if result.verdict != "passed":
+            raise AssertionError(str(result))
+
+    def save(
+        self, path: str | os.PathLike[str], patterns: Mapping[str, str] = DEFAULT_PATTERNS
+    ) -> None:
+        """Write the trajectory as JSON, with keys, emails and phone numbers replaced."""
+        text = redact(self.trajectory, patterns).model_dump_json(indent=2)
+        Path(path).write_text(text + "\n", encoding="utf-8")
+
+    def __str__(self) -> str:
+        return "\n".join(f"{event.seq:>3}  {_line(event)}" for event in self.events)
+
+
+def _line(event: Event) -> str:
+    """One event in a few words, for failure output."""
+    place = " > ".join(frame.node for frame in event.path)
+    match event:
+        case UserMessage():
+            what = f"user: {event.text}"
+        case ModelMessage():
+            wanted = ", ".join(call.name for call in event.tool_calls)
+            what = f"model asks for: {wanted}" if wanted else f"model: {event.text}"
+        case NodeRun():
+            what = f"node {event.outcome}"
+        case ToolRun():
+            what = f"{'stub' if event.stubbed else 'tool'} {show(event)}: {event.outcome}"
+        case Pause():
+            asked = ", ".join(map(show, event.requests or ())) or repr(event.payload)
+            what = f"PAUSE, asks about {asked}"
+        case Resume():
+            said = ", ".join(d.type for d in event.decisions or ()) or repr(event.value)
+            what = f"ANSWER: {said}"
+    return f"{place}: {what}" if place else what
 
 
 @dataclass(frozen=True)
@@ -74,6 +133,7 @@ class Recorder:
         self._risky = frozenset([risky] if isinstance(risky, str) else risky)
         self._check_names("risky", self._risky)
         self._read_pause = read_pause
+        self.last_run: Run | None = None
 
     def _check_names(self, where: str, names: Iterable[str]) -> None:
         for name in names:
@@ -159,7 +219,8 @@ class Recorder:
                 UnusedStubWarning,
                 stacklevel=3,
             )
-        return Run(trajectory, self._risky)
+        self.last_run = Run(trajectory, self._risky)
+        return self.last_run
 
 
 class _Session:

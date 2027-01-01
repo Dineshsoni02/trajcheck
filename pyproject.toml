@@ -1,6 +1,6 @@
 [project]
 name = "trajcheck"
-version = "0.0.0"
+version = "0.1.0"
 description = "Check in pytest that a LangGraph agent asked a person before doing something risky."
 readme = "README.md"
 license = "MIT"
@@ -14,6 +14,9 @@ dependencies = [
   "pydantic>=2.12,<3",
 ]
 classifiers = ["Private :: Do Not Upload", "Typing :: Typed"]
+
+[project.entry-points.pytest11]
+trajcheck = "trajcheck.pytest_plugin"
 
 [dependency-groups]
 dev = [

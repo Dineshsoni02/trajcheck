@@ -80,7 +80,7 @@ class Collector(BaseCallbackHandler):
     """Collects events. Parallel nodes call it from several threads."""
 
     raise_error = True
-    run_inline = True  # without this, async graphs would report events out of order
+    run_inline = True  # async graphs call it directly, not through a thread pool
 
     def __init__(self) -> None:
         self.events: list[dict[str, Any]] = []

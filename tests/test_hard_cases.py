@@ -21,6 +21,7 @@ def test_T_HARD_01_recorder_on(case: Case) -> None:
         pytest.skip("this langchain release has no interrupt_mode")
     outcome = with_recorder(case)
     assert outcome.recorded_right(case), outcome
+    assert outcome.verdict == case.verdict
     assert real_actions() == sorted(case.actions)
     if case.ends == "step limit":
         with pytest.raises(TrajcheckError):

@@ -210,10 +210,9 @@ def happens_before(first: Event, second: Event) -> bool:
     """
     if first.segment != second.segment:
         return first.segment < second.segment
-    outside = (UserMessage, Resume)  # these come before all work in their segment
-    if not (first.path or isinstance(first, outside)) or not (
-        second.path or isinstance(second, outside)
-    ):
+    if isinstance(first, UserMessage | Resume):
+        return first.seq < second.seq  # these come before all work in their segment
+    if not first.path or not second.path:
         return False  # it is not known where in the graph this happened
     for a, b in zip(first.path, second.path, strict=False):
         if a.step != b.step:

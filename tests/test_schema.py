@@ -232,3 +232,12 @@ def test_a_sibling_running_while_a_branch_pauses_is_not_after_the_pause() -> Non
 def test_an_event_never_comes_before_itself() -> None:
     for event in approved_cancel_and_refund().events:
         assert not happens_before(event, event)
+
+
+def test_work_at_an_unknown_place_has_no_order_within_its_segment() -> None:
+    known, unknown = tool(0, 1, frame(1, "a")), tool(1, 1)
+    assert not happens_before(known, unknown)
+    assert not happens_before(unknown, known)
+    assert happens_before(tool(0, 0), tool(1, 1))
+    assert happens_before(resume(0), unknown)
+    assert not happens_before(unknown, resume(0))

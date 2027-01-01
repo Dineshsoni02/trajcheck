@@ -1,6 +1,6 @@
 # Notes for coding agents
 
-- Scope A is fixed: see plan table "What we do not build" in `docs/DECISIONS.md` (14) and `docs/PRIOR_ART.md`. Do not add trials, baselines, judges, record/replay, a command line or a viewer.
+- The scope is small on purpose. Do not add trials, baselines, judges, record/replay, a command line or a viewer. Reasons: `docs/PRIOR_ART.md` and `docs/DECISIONS.md`.
 - Before finishing, run: `uv run ruff check && uv run ruff format --check && uv run mypy && uv run pytest`.
 - Tests must pass with no API key and no network.
 - Look up current docs before using a library API.

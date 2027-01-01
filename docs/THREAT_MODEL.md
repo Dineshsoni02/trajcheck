@@ -1,13 +1,13 @@
 # Threat model
 
-For a test library at M0. Nothing here runs in production or accepts data from strangers.
+For a test library. It does not run in production and accepts no data from strangers.
 
-| Risk | Now | Later |
+| Risk | What is done | What remains |
 |---|---|---|
-| A test performs a real action (refund, email) | Only the example agent exists; its "real" action is a line in a local file | The main risk of the recorder. An unstubbed risky tool must be an error before it runs |
-| A check says "passed" when it cannot know | The schema separates `paused` from `completed`, and "unknown" from "nothing asked" | Checks must report "cannot tell" |
-| Secrets or personal data saved in a trajectory | No function writes trajectories to disk | Redact before writing (M1) |
-| A hostile trajectory file | Parsed as JSON and validated. No pickle, no code execution. No size limit | Add a limit if files from outside are ever read |
-| Secrets in the repo | Gitleaks scans the full history in CI, and staged changes in an optional hook | Same |
-| A bad dependency or CI action | Lockfile with hashes, `pip-audit` in CI, actions pinned to commit SHAs, read-only CI token, no CI secrets | Same |
-| Comparison tools sending data out | Experiments run with telemetry off, no keys, and the network blocked on macOS | Do not point them at real data |
+| A test performs a real action | A risky tool without a stub, and any undeclared tool, is refused before its body runs. Tested for every way to call a LangChain tool that I know of, sync and async | Side effects in plain code are not seen. A risky tool that is declared but not marked risky runs |
+| The check passes when it cannot know | Three results; "cannot tell" fails. A run must end as the test expects | A tool that acts before its own pause |
+| Secrets or personal data in a saved run | `run.save` redacts by pattern and by field name | Patterns miss things. Screen output and CI logs are not redacted |
+| trajcheck sends data out | It makes no network call. The whole test suite runs with network calls blocked | LangSmith tracing, if the project has it on, still sends data. Turn it off in tests: `LANGSMITH_TRACING=false` |
+| A hostile trajectory file | Parsed as JSON and validated. No pickle, no code execution | No size limit |
+| Secrets in the repo | Gitleaks scans the history in CI, and staged changes in an optional hook | |
+| A bad dependency or CI action | Lockfile with hashes, `pip-audit`, actions pinned to commit SHAs, read-only CI token, no CI secrets | |

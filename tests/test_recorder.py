@@ -47,6 +47,7 @@ from trajcheck import (
     approve,
     calls,
     edit,
+    fails,
     happens_before,
     parse_trajectory,
     reject,
@@ -229,6 +230,69 @@ def test_T_REC_08_run_again_after_success_is_not_a_retry(recorder: Recorder) -> 
         stubs={"cancel_order": returns("ok")},
     )
     assert [(r.attempt, r.outcome) for r in run.tool_runs()] == [(1, "ok"), (1, "ok")]
+
+
+def test_T_REC_08_same_call_again_without_an_id_is_not_called_a_retry(recorder: Recorder) -> None:
+    """Inside one attempt of a node it may be a second call, so the gate must ask for approval."""
+
+    def twice(state: State) -> dict[str, Any]:
+        for _ in range(2):
+            with contextlib.suppress(ConnectionError):
+                TOOLS["cancel_order"].invoke(CANCEL[1])
+        return {}
+
+    graph = line(("ask", approval(CANCEL)), ("twice", twice))
+    down = {"cancel_order": fails(ConnectionError("down"))}
+    run = recorder.record(graph, ["go"], answers=[approve()], stubs=down)
+    assert [(r.attempt, r.outcome) for r in run.tool_runs()] == [(1, "error"), (1, "error")]
+    assert [f.verdict for f in run.gate().findings] == ["passed", "failed"]
+
+
+def test_T_REC_08_attempt_number_survives_a_pause() -> None:
+    tries = iter(range(9))
+
+    @tool
+    def cancel_order(order_id: int) -> str:
+        """Fails once, then asks, then cancels."""
+        if next(tries) == 0:
+            raise ConnectionError("down")
+        interrupt(asks(CANCEL))
+        return "ok"
+
+    def run_it(state: State) -> dict[str, Any]:
+        call = {"type": "tool_call", "name": CANCEL[0], "args": CANCEL[1], "id": "c"}
+        cancel_order.invoke(call)
+        return {}
+
+    run = Recorder([cancel_order], ["cancel_order"]).record(
+        line(("run", run_it), retry="run"),
+        ["go"],
+        answers=[approve()],
+        stubs={"cancel_order": runs_for_real()},
+    )
+    assert [(r.attempt, r.outcome) for r in run.tool_runs()] == [
+        (1, "error"),
+        (2, "paused"),
+        (2, "ok"),
+    ]
+
+
+def test_a_bug_in_the_recorder_is_never_silent(
+    recorder: Recorder, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from trajcheck import _langgraph
+
+    def broken(*args: Any) -> Any:
+        raise ZeroDivisionError
+
+    def careless(state: State) -> dict[str, Any]:
+        with contextlib.suppress(Exception):
+            TOOLS["lookup_order"].invoke(CANCEL[1])
+        return {}
+
+    monkeypatch.setattr(_langgraph, "plain_args", broken)
+    with pytest.raises(TrajcheckError, match="failed to record this run"):
+        recorder.record(line(("careless", careless)), ["go"])
 
 
 def test_T_REC_09_three_turns(recorder: Recorder) -> None:

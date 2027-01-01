@@ -7,6 +7,9 @@
 | `recorder.py` | `Recorder` and `Run`: matches answers to pauses, decides how a run ended. Sync and async share one generator |
 | `answers.py` | `approve`, `edit`, `reject`, and the pause formats of LangChain's approval middleware |
 | `stubs.py` | `returns`, `calls`, `fails`, `runs_for_real` |
+| `gate.py` | The gate check. Works on a `Trajectory` alone, so it is tested without LangGraph |
+| `redact.py` | Replaces keys, emails and phone numbers before `run.save` writes |
+| `pytest_plugin.py` | The `trajcheck` fixture, and the recorded run in failure output |
 | `errors.py` | Errors and the warning for unused stubs |
 
 ## How a run is recorded
