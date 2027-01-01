@@ -18,6 +18,8 @@ dev = [
   "ruff>=0.17.8",
   # The example agent needs LangGraph. trajcheck itself does not import it yet.
   "langgraph>=1.3.6,<2",
+  # Only for its human-in-the-loop middleware, which the tests use as a subject.
+  "langchain>=1.2.15",
 ]
 
 [build-system]
