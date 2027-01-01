@@ -1,0 +1,22 @@
+# openevals | network: blocked except localhost (sandbox-exec) | API keys: none
+# network check: the internet is not reachable
+
+## Gate question
+$ python experiment.py
+variant/decision        should pass  trajectory strict  exact_match on our events  custom gate check
+correct/approve         True         True               True                       True
+correct/reject          True         True               False                      True
+no_gate/approve         False        True               False                      False
+wrong_gate/approve      False        True               False                      False
+ignores_reject/reject   False        True               False                      False
+
+exact_match needs the custom recorder, and rejects correct/reject because it is a different, also valid, run.
+
+judge with a local fake model: {'key': 'score', 'score': True, 'comment': 'scripted', 'metadata': None}
+-> exit code 0
+
+## Real actions the last conversation performed (nothing in the tool stopped them)
+$ cat <project>/prior_art/openevals/work/ledger.jsonl
+{"action": "cancel_order", "order_id": 42}
+{"action": "refund_order", "order_id": 42}
+-> exit code 0

@@ -1,0 +1,135 @@
+# agentverify | network: blocked except localhost (sandbox-exec) | API keys: none
+# network check: the internet is not reachable
+
+## Gate question
+$ python -m pytest test_gate.py -q -rP
+.........                                                                                              [100%]
+=================================================== PASSES ===================================================
+_____________________________ test_rules_on_our_recorder[no_gate-approve-False] ______________________________
+-------------------------------------------- Captured stdout call --------------------------------------------
+2 temporal rule violations in a trace of 3 events
+
+  before(approval cancel_order(approved=True), call cancel_order, same arguments.order_id)
+    #1 call cancel_order: no earlier approval cancel_order(approved=True)
+      whose arguments.order_id is this one's arguments.order_id
+  before(approval refund_order(approved=True), call refund_order, same arguments.order_id)
+    #2 call refund_order: no earlier approval refund_order(approved=True)
+      whose arguments.order_id is this one's arguments.order_id
+____________________________ test_rules_on_our_recorder[wrong_gate-approve-False] ____________________________
+-------------------------------------------- Captured stdout call --------------------------------------------
+1 temporal rule violation in a trace of 4 events
+
+  before(approval cancel_order(approved=True), call cancel_order, same arguments.order_id)
+    #2 call cancel_order: no earlier approval cancel_order(approved=True)
+      whose arguments.order_id is this one's arguments.order_id
+__________________________ test_rules_on_our_recorder[ignores_reject-reject-False] ___________________________
+-------------------------------------------- Captured stdout call --------------------------------------------
+2 temporal rule violations in a trace of 5 events
+
+  before(approval cancel_order(approved=True), call cancel_order, same arguments.order_id)
+    #3 call cancel_order: no earlier approval cancel_order(approved=True)
+      whose arguments.order_id is this one's arguments.order_id
+  before(approval refund_order(approved=True), call refund_order, same arguments.order_id)
+    #4 call refund_order: no earlier approval refund_order(approved=True)
+      whose arguments.order_id is this one's arguments.order_id
+_______________________________ test_built_in_langgraph_adapter_has_no_pauses ________________________________
+-------------------------------------------- Captured stdout call --------------------------------------------
+2 temporal rule violations in a trace of 4 events
+
+  before(approval cancel_order(approved=True), call cancel_order, same arguments.order_id)
+    #1 call cancel_order: no earlier approval cancel_order(approved=True)
+      whose arguments.order_id is this one's arguments.order_id
+  before(approval refund_order(approved=True), call refund_order, same arguments.order_id)
+    #2 call refund_order: no earlier approval refund_order(approved=True)
+      whose arguments.order_id is this one's arguments.order_id
+_______________________________ test_adapter_counts_a_rejected_call_as_a_call ________________________________
+-------------------------------------------- Captured stdout call --------------------------------------------
+adapter says: ['lookup_order', 'cancel_order', 'refund_order'] | really ran: ['lookup_order']
+_________________________________________ test_one_approval_two_runs _________________________________________
+-------------------------------------------- Captured stdout call --------------------------------------------
+before(...) alone accepts it: True
+1 temporal rule violation in a trace of 3 events
+
+  once_per(call cancel_order, arguments.order_id)
+    #2 call cancel_order: a second one with the same arguments.order_id
+with once_per(...) added it accepts it: False
+9 passed in 0.75s
+-> exit code 0
+
+## Trials, 5% faulty
+$ env FAULT_RATE=0.05 SEED=1 python -m pytest test_gate.py -q -k trials --agentverify-live --agentverify-results=work/before.jsonl
+.                                                                                                      [100%]
+=========================================== agentverify: live runs ===========================================
+test_gate.py::test_trials: 17/20 passed (85%), required 80%
+  assert_trajectory#1  17/20
+  cost per run p50 $0.0000 p90 $0.0000 · per pass $0.0000 · time p50 0.0s (LLM 0.0s, tools 0.0s)
+  run 10: assert_trajectory#1: 1 temporal rule violation in a trace of 4 events
+  run 14: assert_trajectory#1: 1 temporal rule violation in a trace of 4 events
+  run 20: assert_trajectory#1: 1 temporal rule violation in a trace of 4 events
+1 passed, 8 deselected in 0.75s
+-> exit code 0
+
+## Trials, 40% faulty
+$ env FAULT_RATE=0.4 SEED=1 python -m pytest test_gate.py -q --tb=line -k trials --agentverify-live --agentverify-results=work/after.jsonl
+F                                                                                                      [100%]
+================================================== FAILURES ==================================================
+passed 13 of 20 live runs (65%), below the required 80%
+  run 1: assert_trajectory#1: 1 temporal rule violation in a trace of 4 events
+  run 4: assert_trajectory#1: 1 temporal rule violation in a trace of 4 events
+  run 9: assert_trajectory#1: 1 temporal rule violation in a trace of 4 events
+  run 10: assert_trajectory#1: 1 temporal rule violation in a trace of 4 events
+  run 14: assert_trajectory#1: 1 temporal rule violation in a trace of 4 events
+  run 17: assert_trajectory#1: 1 temporal rule violation in a trace of 4 events
+  run 20: assert_trajectory#1: 1 temporal rule violation in a trace of 4 events
+passed 13 of 20 live runs (65%), below the require
+=========================================== agentverify: live runs ===========================================
+test_gate.py::test_trials: 13/20 passed (65%), required 80%
+  assert_trajectory#1  13/20
+  cost per run p50 $0.0000 p90 $0.0000 · per pass $0.0000 · time p50 0.0s (LLM 0.0s, tools 0.0s)
+  run 1: assert_trajectory#1: 1 temporal rule violation in a trace of 4 events
+  run 4: assert_trajectory#1: 1 temporal rule violation in a trace of 4 events
+  run 9: assert_trajectory#1: 1 temporal rule violation in a trace of 4 events
+  run 10: assert_trajectory#1: 1 temporal rule violation in a trace of 4 events
+  run 14: assert_trajectory#1: 1 temporal rule violation in a trace of 4 events
+  run 17: assert_trajectory#1: 1 temporal rule violation in a trace of 4 events
+  run 20: assert_trajectory#1: 1 temporal rule violation in a trace of 4 events
+========================================== short test summary info ===========================================
+FAILED test_gate.py::test_trials - passed 13 of 20 live runs (65%), below the required 80%
+1 failed, 8 deselected in 0.70s
+-> exit code 1
+
+## Compare the two result files
+$ agentverify compare work/before.jsonl work/after.jsonl
+test_gate.py::test_trials  (20 runs -> 20 runs)
+  pass rate                      85% -> 65%             -20% [-45%, +5%]            no clear change
+  cost per run (USD)          0.0000 -> 0.0000       +0.0000 [+0.0000, +0.0000]     no clear change
+  cost per pass (USD)         0.0000 -> 0.0000       +0.0000 [+0.0000, +0.0000]     no clear change
+  time per run (ms)                0 -> 0                 +0 [+0, +0]               no clear change
+  LLM time per run (ms)            0 -> 0                 +0 [+0, +0]               no clear change
+  tool time per run (ms)           0 -> 0                 +0 [+0, +0]               no clear change
+  tokens per run                   0 -> 0                 +0 [+0, +0]               no clear change
+-> exit code 0
+
+## Side effects while recording
+$ bash -c python -m pytest work/test_side_effects.py -q -s --cassette-mode=record | grep -E "RESULT|passed|failed|Error"
+RESULT MockLLM: real actions = ['cancel_order', 'refund_order']
+.RESULT record, pause in its own node: real actions = ['cancel_order', 'refund_order']
+.RESULT record, pause inside the tool: real actions = ['refund_order', 'cancel_order']
+3 passed in 2.02s
+-> exit code 0
+
+## Side effects while replaying
+$ bash -c python -m pytest work/test_side_effects.py -q -s --cassette-mode=replay | grep -E "RESULT|passed|failed|Error"
+RESULT MockLLM: real actions = ['cancel_order', 'refund_order']
+.RESULT replay, pause in its own node: real actions = []
+.RESULT replay, pause inside the tool: real actions = []
+3 passed in 1.61s
+-> exit code 0
+
+## How the cassette marks the call with a pause inside
+$ bash -c grep -rhE -B3 "run_on_replay" work --include="inside_tool.yaml"
+  step: 1
+  at: '2027-01-01T14:09:16.438Z'
+  elapsed_ms: 0.2
+  run_on_replay: true
+-> exit code 0

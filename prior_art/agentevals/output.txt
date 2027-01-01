@@ -1,0 +1,22 @@
+# agentevals | network: blocked except localhost (sandbox-exec) | API keys: none
+# network check: the internet is not reachable
+
+## Gate question and side effects
+$ python experiment.py
+built in: each run compared with a reference from the correct agent (True = accepted)
+
+variant/decision        should pass  messages: strict  graph steps: strict  custom gate check
+correct/approve         True         True              True                 True
+correct/reject          True         True              True                 True
+no_gate/approve         False        True              False                False
+wrong_gate/approve      False        True              True                 False
+ignores_reject/reject   False        True              True                 False
+
+wrong_gate under every message mode: {'strict': True, 'unordered': True, 'subset': True, 'superset': True}
+
+what the extractor keeps of a pause (the payload, so the tool asked about, is dropped):
+  steps   [['__start__', 'agent', 'execute', 'agent', 'approval', '__interrupt__'], ['execute', 'agent']]
+  results [{}, {'messages': [{'role': 'assistant', 'content': 'Done with order 42.'}]}]
+
+real actions while evaluating the correct agent: ['cancel_order', 'refund_order']
+-> exit code 0

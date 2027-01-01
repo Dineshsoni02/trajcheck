@@ -1,0 +1,813 @@
+{
+  "$defs": {
+    "Decision": {
+      "additionalProperties": false,
+      "description": "A person's answer about one requested call.",
+      "properties": {
+        "type": {
+          "enum": [
+            "approve",
+            "edit",
+            "reject",
+            "respond"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "edited": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ToolRequest"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Message"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "Decision",
+      "type": "object"
+    },
+    "ErrorInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "title": "Type",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "message"
+      ],
+      "title": "ErrorInfo",
+      "type": "object"
+    },
+    "Frame": {
+      "additionalProperties": false,
+      "description": "One level of \"where in the graph\": a superstep, and the task running in it.",
+      "properties": {
+        "step": {
+          "minimum": 0,
+          "title": "Step",
+          "type": "integer"
+        },
+        "node": {
+          "title": "Node",
+          "type": "string"
+        },
+        "task": {
+          "title": "Task",
+          "type": "string"
+        }
+      },
+      "required": [
+        "step",
+        "node",
+        "task"
+      ],
+      "title": "Frame",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "ModelMessage": {
+      "additionalProperties": false,
+      "properties": {
+        "seq": {
+          "minimum": 0,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "segment": {
+          "minimum": 0,
+          "title": "Segment",
+          "type": "integer"
+        },
+        "turn": {
+          "minimum": 0,
+          "title": "Turn",
+          "type": "integer"
+        },
+        "path": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Frame"
+          },
+          "title": "Path",
+          "type": "array"
+        },
+        "at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "At"
+        },
+        "kind": {
+          "const": "model_message",
+          "default": "model_message",
+          "title": "Kind",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "tool_calls": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ToolCall"
+          },
+          "title": "Tool Calls",
+          "type": "array"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model"
+        },
+        "usage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Usage"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "seq",
+        "segment",
+        "turn",
+        "text"
+      ],
+      "title": "ModelMessage",
+      "type": "object"
+    },
+    "NodeRun": {
+      "additionalProperties": false,
+      "properties": {
+        "seq": {
+          "minimum": 0,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "segment": {
+          "minimum": 0,
+          "title": "Segment",
+          "type": "integer"
+        },
+        "turn": {
+          "minimum": 0,
+          "title": "Turn",
+          "type": "integer"
+        },
+        "path": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Frame"
+          },
+          "title": "Path",
+          "type": "array"
+        },
+        "at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "At"
+        },
+        "attempt": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Attempt",
+          "type": "integer"
+        },
+        "outcome": {
+          "enum": [
+            "ok",
+            "error",
+            "paused"
+          ],
+          "title": "Outcome",
+          "type": "string"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ErrorInfo"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "duration_ms": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration Ms"
+        },
+        "kind": {
+          "const": "node_run",
+          "default": "node_run",
+          "title": "Kind",
+          "type": "string"
+        },
+        "node": {
+          "title": "Node",
+          "type": "string"
+        }
+      },
+      "required": [
+        "seq",
+        "segment",
+        "turn",
+        "outcome",
+        "node"
+      ],
+      "title": "NodeRun",
+      "type": "object"
+    },
+    "Pause": {
+      "additionalProperties": false,
+      "description": "The graph stopped and waits for a person (a LangGraph interrupt).",
+      "properties": {
+        "seq": {
+          "minimum": 0,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "segment": {
+          "minimum": 0,
+          "title": "Segment",
+          "type": "integer"
+        },
+        "turn": {
+          "minimum": 0,
+          "title": "Turn",
+          "type": "integer"
+        },
+        "path": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Frame"
+          },
+          "title": "Path",
+          "type": "array"
+        },
+        "at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "At"
+        },
+        "kind": {
+          "const": "pause",
+          "default": "pause",
+          "title": "Kind",
+          "type": "string"
+        },
+        "pause_id": {
+          "title": "Pause Id",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "requests": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/ToolRequest"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Requests"
+        }
+      },
+      "required": [
+        "seq",
+        "segment",
+        "turn",
+        "pause_id",
+        "payload"
+      ],
+      "title": "Pause",
+      "type": "object"
+    },
+    "Resume": {
+      "additionalProperties": false,
+      "description": "The answer to one pause.",
+      "properties": {
+        "seq": {
+          "minimum": 0,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "segment": {
+          "minimum": 0,
+          "title": "Segment",
+          "type": "integer"
+        },
+        "turn": {
+          "minimum": 0,
+          "title": "Turn",
+          "type": "integer"
+        },
+        "path": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Frame"
+          },
+          "title": "Path",
+          "type": "array"
+        },
+        "at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "At"
+        },
+        "kind": {
+          "const": "resume",
+          "default": "resume",
+          "title": "Kind",
+          "type": "string"
+        },
+        "pause_id": {
+          "title": "Pause Id",
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "decisions": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Decision"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Decisions"
+        }
+      },
+      "required": [
+        "seq",
+        "segment",
+        "turn",
+        "pause_id",
+        "value"
+      ],
+      "title": "Resume",
+      "type": "object"
+    },
+    "ToolCall": {
+      "additionalProperties": false,
+      "description": "A call the model asked for. It may never run.",
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Id"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "args": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Args",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "args"
+      ],
+      "title": "ToolCall",
+      "type": "object"
+    },
+    "ToolRequest": {
+      "additionalProperties": false,
+      "description": "A call that a pause asks a person about.",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "args": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Args",
+          "type": "object"
+        }
+      },
+      "required": [
+        "name",
+        "args"
+      ],
+      "title": "ToolRequest",
+      "type": "object"
+    },
+    "ToolRun": {
+      "additionalProperties": false,
+      "description": "A tool that really started (or its stub). A rejected call has no ToolRun.",
+      "properties": {
+        "seq": {
+          "minimum": 0,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "segment": {
+          "minimum": 0,
+          "title": "Segment",
+          "type": "integer"
+        },
+        "turn": {
+          "minimum": 0,
+          "title": "Turn",
+          "type": "integer"
+        },
+        "path": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Frame"
+          },
+          "title": "Path",
+          "type": "array"
+        },
+        "at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "At"
+        },
+        "attempt": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Attempt",
+          "type": "integer"
+        },
+        "outcome": {
+          "enum": [
+            "ok",
+            "error",
+            "paused"
+          ],
+          "title": "Outcome",
+          "type": "string"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ErrorInfo"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "duration_ms": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration Ms"
+        },
+        "kind": {
+          "const": "tool_run",
+          "default": "tool_run",
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "args": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Args",
+          "type": "object"
+        },
+        "call_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Call Id"
+        },
+        "stubbed": {
+          "default": false,
+          "title": "Stubbed",
+          "type": "boolean"
+        },
+        "result": {
+          "$ref": "#/$defs/JsonValue",
+          "default": null
+        }
+      },
+      "required": [
+        "seq",
+        "segment",
+        "turn",
+        "outcome",
+        "name",
+        "args"
+      ],
+      "title": "ToolRun",
+      "type": "object"
+    },
+    "Usage": {
+      "additionalProperties": false,
+      "properties": {
+        "input_tokens": {
+          "minimum": 0,
+          "title": "Input Tokens",
+          "type": "integer"
+        },
+        "output_tokens": {
+          "minimum": 0,
+          "title": "Output Tokens",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "input_tokens",
+        "output_tokens"
+      ],
+      "title": "Usage",
+      "type": "object"
+    },
+    "UserMessage": {
+      "additionalProperties": false,
+      "properties": {
+        "seq": {
+          "minimum": 0,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "segment": {
+          "minimum": 0,
+          "title": "Segment",
+          "type": "integer"
+        },
+        "turn": {
+          "minimum": 0,
+          "title": "Turn",
+          "type": "integer"
+        },
+        "path": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Frame"
+          },
+          "title": "Path",
+          "type": "array"
+        },
+        "at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "At"
+        },
+        "kind": {
+          "const": "user_message",
+          "default": "user_message",
+          "title": "Kind",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "seq",
+        "segment",
+        "turn",
+        "text"
+      ],
+      "title": "UserMessage",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Everything one trial did, in the order it was recorded.",
+  "properties": {
+    "schema_version": {
+      "const": "trajectory.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "framework": {
+      "title": "Framework",
+      "type": "string"
+    },
+    "framework_version": {
+      "title": "Framework Version",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "completed",
+        "paused",
+        "error"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "error": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ErrorInfo"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "events": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "model_message": "#/$defs/ModelMessage",
+            "node_run": "#/$defs/NodeRun",
+            "pause": "#/$defs/Pause",
+            "resume": "#/$defs/Resume",
+            "tool_run": "#/$defs/ToolRun",
+            "user_message": "#/$defs/UserMessage"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/UserMessage"
+          },
+          {
+            "$ref": "#/$defs/ModelMessage"
+          },
+          {
+            "$ref": "#/$defs/NodeRun"
+          },
+          {
+            "$ref": "#/$defs/ToolRun"
+          },
+          {
+            "$ref": "#/$defs/Pause"
+          },
+          {
+            "$ref": "#/$defs/Resume"
+          }
+        ]
+      },
+      "title": "Events",
+      "type": "array"
+    },
+    "final_state": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Final State"
+    },
+    "metadata": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Metadata",
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema_version",
+    "framework",
+    "framework_version",
+    "status",
+    "events"
+  ],
+  "title": "Trajectory",
+  "type": "object"
+}

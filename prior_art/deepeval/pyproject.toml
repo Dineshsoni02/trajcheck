@@ -1,0 +1,12 @@
+[project]
+name = "prior-art-deepeval"
+version = "0"
+requires-python = "==3.12.*"
+dependencies = [
+  "langgraph==1.3.6",
+  "langchain==1.7.1",
+  "deepeval==4.3.7",
+]
+
+[tool.uv]
+package = false

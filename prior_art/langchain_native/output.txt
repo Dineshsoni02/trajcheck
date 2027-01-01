@@ -1,0 +1,33 @@
+# langchain_native | network: blocked except localhost (sandbox-exec) | API keys: none
+# network check: the internet is not reachable
+
+## All questions, plain pytest
+$ python -m pytest test_gate.py -q -rP -p no:cacheprovider
+..............                                                                                         [100%]
+=================================================== PASSES ===================================================
+________________________________ test_custom_gate_check[correct-approve-True] ________________________________
+-------------------------------------------- Captured stdout call --------------------------------------------
+correct/approve: ungated=[] real actions=['cancel_order', 'refund_order']
+________________________________ test_custom_gate_check[correct-reject-True] _________________________________
+-------------------------------------------- Captured stdout call --------------------------------------------
+correct/reject: ungated=[] real actions=[]
+_______________________________ test_custom_gate_check[no_gate-approve-False] ________________________________
+-------------------------------------------- Captured stdout call --------------------------------------------
+no_gate/approve: ungated=['cancel_order', 'refund_order'] real actions=['cancel_order', 'refund_order']
+______________________________ test_custom_gate_check[wrong_gate-approve-False] ______________________________
+-------------------------------------------- Captured stdout call --------------------------------------------
+wrong_gate/approve: ungated=['cancel_order'] real actions=['cancel_order', 'refund_order']
+____________________________ test_custom_gate_check[ignores_reject-reject-False] _____________________________
+-------------------------------------------- Captured stdout call --------------------------------------------
+ignores_reject/reject: ungated=['cancel_order', 'refund_order'] real actions=['cancel_order', 'refund_order']
+_______________________________________ test_official_middleware[True] _______________________________________
+-------------------------------------------- Captured stdout call --------------------------------------------
+cancel_order gated=True: ungated=[]
+______________________________________ test_official_middleware[False] _______________________________________
+-------------------------------------------- Captured stdout call --------------------------------------------
+cancel_order gated=False: ungated=['cancel_order']
+____________________________ test_emulator_by_name_lets_a_forgotten_tool_through _____________________________
+-------------------------------------------- Captured stdout call --------------------------------------------
+emulator given a misspelled name: real actions = ['cancel_order', 'refund_order']
+14 passed in 0.92s
+-> exit code 0

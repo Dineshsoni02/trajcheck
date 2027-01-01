@@ -1,0 +1,12 @@
+[project]
+name = "prior-art-langsmith"
+version = "0"
+requires-python = "==3.12.*"
+dependencies = [
+  "langgraph==1.3.6",
+  "langsmith[pytest]==0.18.5",
+  "pytest",
+]
+
+[tool.uv]
+package = false

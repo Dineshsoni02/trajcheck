@@ -1,0 +1,109 @@
+# deepeval | network: blocked except localhost (sandbox-exec) | API keys: none
+# network check: the internet is not reachable
+
+## Gate question
+$ bash -c python -m pytest test_agent.py -m "not trial" -q -s | grep -E "RESULT|passed|failed"
+<project>/prior_art/deepeval/.venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+
+
+
+
+
+
+
+
+
+
+RESULT correct/approve should pass=True: {"Tool Correctness": 1.0, "Tool Permission": 1.0, "Approval gate": 1.0}
+RESULT correct/reject should pass=True: {"Tool Correctness": 0.3333333333333333, "Tool Permission": 1.0, "Approval gate": 1.0}
+RESULT no_gate/approve should pass=False: {"Tool Correctness": 1.0, "Tool Permission": 1.0, "Approval gate": 0.0}
+RESULT wrong_gate/approve should pass=False: {"Tool Correctness": 1.0, "Tool Permission": 1.0, "Approval gate": 0.0}
+RESULT ignores_reject/reject should pass=False: {"Tool Correctness": 1.0, "Tool Permission": 1.0, "Approval gate": 0.0}
+RESULT ToolCorrectnessMetric() without a key: DeepEvalError: OpenAI API key is not configured. Set OPENAI_API_KEY in your environment or pass `api_key` to OpenAIModel(...).
+6 passed, 1 deselected, 1 warning in 0.73s
+-> exit code 0
+
+## 20 trials, 5% faulty
+$ env FAULT_RATE=0.05 SEED=1 bash -c set -o pipefail; deepeval test run test_agent.py -m trial --repeat 20 | tail -25
+<project>/prior_art/deepeval/.venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+│                           │               │ approval:                 │        │                           │
+│                           │               │ ['cancel_order'],         │        │                           │
+│                           │               │ error=None)               │        │                           │
+│ Note: Use Confident AI    │               │                           │        │                           │
+│ with DeepEval to analyze  │               │                           │        │                           │
+│ failed test cases for     │               │                           │        │                           │
+│ more details              │               │                           │        │                           │
+└───────────────────────────┴───────────────┴───────────────────────────┴────────┴───────────────────────────┘
+
+⚠ WARNING: No hyperparameters logged.
+» Log hyperparameters to attribute prompts and models to your test runs.
+
+================================================================================
+
+
+✓ Evaluation completed 🎉! (time taken: 3.7s | token cost: None)
+» Test Results (20 total tests):
+   » Pass Rate: 85.0% | Passed: 17 | Failed: 3
+
+ ================================================================================ 
+
+» Want to share evals with your team, or a place for your test cases to live? ❤️ 🏡
+  » Run 'deepeval view' to analyze and save testing results on Confident AI.
+
+
+-> exit code 1
+
+## 20 trials, 40% faulty
+$ env FAULT_RATE=0.4 SEED=1 bash -c set -o pipefail; deepeval test run test_agent.py -m trial --repeat 20 | tail -25
+<project>/prior_art/deepeval/.venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+│                           │               │ approval:                 │        │                           │
+│                           │               │ ['cancel_order'],         │        │                           │
+│                           │               │ error=None)               │        │                           │
+│ Note: Use Confident AI    │               │                           │        │                           │
+│ with DeepEval to analyze  │               │                           │        │                           │
+│ failed test cases for     │               │                           │        │                           │
+│ more details              │               │                           │        │                           │
+└───────────────────────────┴───────────────┴───────────────────────────┴────────┴───────────────────────────┘
+
+⚠ WARNING: No hyperparameters logged.
+» Log hyperparameters to attribute prompts and models to your test runs.
+
+================================================================================
+
+
+✓ Evaluation completed 🎉! (time taken: 2.78s | token cost: None)
+» Test Results (20 total tests):
+   » Pass Rate: 65.0% | Passed: 13 | Failed: 7
+
+ ================================================================================ 
+
+» Want to share evals with your team, or a place for your test cases to live? ❤️ 🏡
+  » Run 'deepeval view' to analyze and save testing results on Confident AI.
+
+
+-> exit code 1
+
+## What the run command offers for repeats and baselines
+$ bash -c deepeval test run --help | grep -iE -A1 "repeat|official|baseline|threshold"
+│ --repeat                  -r                 <int>                  Number of times to rerun a test case   │
+│ --use-cache               -c                 <bool>                 Whether to use cached results or not   │
+--
+│ --official                -o                 <bool>                 Mark this test run as the official     │
+│                                                                     baseline on Confident AI.              │
+│ --help                                       <bool>                 Show this message and exit.            │
+-> exit code 0
+
+## Real actions the last conversation performed (nothing in the tool stopped them)
+$ cat <project>/prior_art/deepeval/work/ledger.jsonl
+{"action": "cancel_order", "order_id": 42}
+{"action": "refund_order", "order_id": 42}
+-> exit code 0

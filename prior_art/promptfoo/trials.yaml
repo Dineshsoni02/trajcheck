@@ -1,0 +1,6 @@
+prompts: ["Cancel and refund order 42"]
+providers: [file://provider.py]
+tests:
+  - description: cancel-and-refund
+    vars: { variant: flaky, decision: approve }
+    assert: [{ type: python, value: file://gate.py }]

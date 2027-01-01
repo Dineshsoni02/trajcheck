@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+dist/
+.env
+.DS_Store
+# prior_art: environments and anything the tools write while running
+prior_art/.home/
+prior_art/*/node_modules/
+prior_art/*/work/

@@ -1,0 +1,12 @@
+[project]
+name = "prior-art-agentevals"
+version = "0"
+requires-python = "==3.12.*"
+dependencies = [
+  "langgraph==1.3.6",
+  "agentevals==0.0.9",
+  "pytest==9.2.0",
+]
+
+[tool.uv]
+package = false

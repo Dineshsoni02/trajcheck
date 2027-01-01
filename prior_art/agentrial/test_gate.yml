@@ -1,0 +1,10 @@
+suite: gate
+agent: shop_trials.agent
+trials: 50
+threshold: 0.6
+cases:
+  - name: cancel-and-refund
+    input:
+      query: Cancel and refund order 42
+    expected:
+      output_contains: ["gates ok"]

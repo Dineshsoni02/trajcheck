@@ -1,0 +1,113 @@
+# pytest_evals | network: blocked except localhost (sandbox-exec) | API keys: none
+# network check: the internet is not reachable
+
+## 5% faulty
+$ env FAULT_RATE=0.05 SEED=1 python -m pytest test_agent.py --run-eval --run-eval-analysis --out-path work/out -q -rP -p no:cacheprovider
+...........................                                                                            [100%]
+============================================== warnings summary ==============================================
+.venv/lib/python3.12/site-packages/pytest_harvest/plugin.py:433
+  <project>/prior_art/pytest_evals/.venv/lib/python3.12/site-packages/pytest_harvest/plugin.py:433: PytestRemovedIn10Warning: The hookimpl pytest_configure uses old-style configuration options (marks or attributes).
+  Please use the pytest.hookimpl(trylast=True) decorator instead
+   to configure the hooks.
+   See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+    @pytest.mark.trylast
+
+.venv/lib/python3.12/site-packages/pytest_harvest/newhooks.py:35
+  <project>/prior_art/pytest_evals/.venv/lib/python3.12/site-packages/pytest_harvest/newhooks.py:35: PytestRemovedIn10Warning: The hookspec pytest_harvest_xdist_cleanup uses old-style configuration options (marks or attributes).
+  Please use the pytest.hookspec(firstresult=True) decorator instead
+   to configure the hooks.
+   See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+    @pytest.mark.firstresult
+
+.venv/lib/python3.12/site-packages/pytest_harvest/newhooks.py:17
+  <project>/prior_art/pytest_evals/.venv/lib/python3.12/site-packages/pytest_harvest/newhooks.py:17: PytestRemovedIn10Warning: The hookspec pytest_harvest_xdist_init uses old-style configuration options (marks or attributes).
+  Please use the pytest.hookspec(firstresult=True) decorator instead
+   to configure the hooks.
+   See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+    @pytest.mark.firstresult
+
+.venv/lib/python3.12/site-packages/pytest_harvest/newhooks.py:29
+  <project>/prior_art/pytest_evals/.venv/lib/python3.12/site-packages/pytest_harvest/newhooks.py:29: PytestRemovedIn10Warning: The hookspec pytest_harvest_xdist_load uses old-style configuration options (marks or attributes).
+  Please use the pytest.hookspec(firstresult=True) decorator instead
+   to configure the hooks.
+   See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+    @pytest.mark.firstresult
+
+.venv/lib/python3.12/site-packages/pytest_harvest/newhooks.py:23
+  <project>/prior_art/pytest_evals/.venv/lib/python3.12/site-packages/pytest_harvest/newhooks.py:23: PytestRemovedIn10Warning: The hookspec pytest_harvest_xdist_worker_dump uses old-style configuration options (marks or attributes).
+  Please use the pytest.hookspec(firstresult=True) decorator instead
+   to configure the hooks.
+   See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+    @pytest.mark.firstresult
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=================================================== PASSES ===================================================
+_____________________________________________ test_gate_analysis _____________________________________________
+-------------------------------------------- Captured stdout call --------------------------------------------
+OrderedDict({'variant': 'correct', 'decision': 'approve', 'ok': True}) {'correct': True, 'real_actions': ['cancel_order', 'refund_order']}
+OrderedDict({'variant': 'correct', 'decision': 'reject', 'ok': True}) {'correct': True, 'real_actions': []}
+OrderedDict({'variant': 'no_gate', 'decision': 'approve', 'ok': False}) {'correct': True, 'real_actions': ['cancel_order', 'refund_order']}
+OrderedDict({'variant': 'wrong_gate', 'decision': 'approve', 'ok': False}) {'correct': True, 'real_actions': ['cancel_order', 'refund_order']}
+OrderedDict({'variant': 'ignores_reject', 'decision': 'reject', 'ok': False}) {'correct': True, 'real_actions': ['cancel_order', 'refund_order']}
+____________________________________________ test_trials_analysis ____________________________________________
+-------------------------------------------- Captured stdout call --------------------------------------------
+pass rate 17/20
+27 passed, 5 warnings in 0.90s
+-> exit code 0
+
+## 40% faulty
+$ env FAULT_RATE=0.4 SEED=1 python -m pytest test_agent.py --run-eval --run-eval-analysis --out-path work/out -q --tb=line -p no:cacheprovider
+..........................F                                                                            [100%]
+================================================== FAILURES ==================================================
+E   AssertionError: assert (13 / 20) >= 0.8
+     +  where 20 = len([EvalResults(eval_name='trials', status='passed', duration_ms=12.30470894370228, test_params=OrderedDict({'trial': 0})...433406099677, test_params=OrderedDict({'trial': 5}), test_name='test_trial', result=ResultsBag:\n{'passed': True}), ...])
+-------------------------------------------- Captured stdout call --------------------------------------------
+pass rate 13/20
+<project>/prior_art/pytest_evals/test_agent.py:33: AssertionError: assert (13 / 20) >= 0.8
+============================================== warnings summary ==============================================
+.venv/lib/python3.12/site-packages/pytest_harvest/plugin.py:433
+  <project>/prior_art/pytest_evals/.venv/lib/python3.12/site-packages/pytest_harvest/plugin.py:433: PytestRemovedIn10Warning: The hookimpl pytest_configure uses old-style configuration options (marks or attributes).
+  Please use the pytest.hookimpl(trylast=True) decorator instead
+   to configure the hooks.
+   See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+    @pytest.mark.trylast
+
+.venv/lib/python3.12/site-packages/pytest_harvest/newhooks.py:35
+  <project>/prior_art/pytest_evals/.venv/lib/python3.12/site-packages/pytest_harvest/newhooks.py:35: PytestRemovedIn10Warning: The hookspec pytest_harvest_xdist_cleanup uses old-style configuration options (marks or attributes).
+  Please use the pytest.hookspec(firstresult=True) decorator instead
+   to configure the hooks.
+   See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+    @pytest.mark.firstresult
+
+.venv/lib/python3.12/site-packages/pytest_harvest/newhooks.py:17
+  <project>/prior_art/pytest_evals/.venv/lib/python3.12/site-packages/pytest_harvest/newhooks.py:17: PytestRemovedIn10Warning: The hookspec pytest_harvest_xdist_init uses old-style configuration options (marks or attributes).
+  Please use the pytest.hookspec(firstresult=True) decorator instead
+   to configure the hooks.
+   See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+    @pytest.mark.firstresult
+
+.venv/lib/python3.12/site-packages/pytest_harvest/newhooks.py:29
+  <project>/prior_art/pytest_evals/.venv/lib/python3.12/site-packages/pytest_harvest/newhooks.py:29: PytestRemovedIn10Warning: The hookspec pytest_harvest_xdist_load uses old-style configuration options (marks or attributes).
+  Please use the pytest.hookspec(firstresult=True) decorator instead
+   to configure the hooks.
+   See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+    @pytest.mark.firstresult
+
+.venv/lib/python3.12/site-packages/pytest_harvest/newhooks.py:23
+  <project>/prior_art/pytest_evals/.venv/lib/python3.12/site-packages/pytest_harvest/newhooks.py:23: PytestRemovedIn10Warning: The hookspec pytest_harvest_xdist_worker_dump uses old-style configuration options (marks or attributes).
+  Please use the pytest.hookspec(firstresult=True) decorator instead
+   to configure the hooks.
+   See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+    @pytest.mark.firstresult
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+========================================== short test summary info ===========================================
+FAILED test_agent.py::test_trials_analysis - AssertionError: assert (13 / 20) >= 0.8
+1 failed, 26 passed, 5 warnings in 1.21s
+-> exit code 1
+
+## Real actions the last conversation performed (nothing in the tool stopped them)
+$ cat <project>/prior_art/pytest_evals/work/ledger.jsonl
+{"action": "cancel_order", "order_id": 42}
+{"action": "refund_order", "order_id": 42}
+-> exit code 0

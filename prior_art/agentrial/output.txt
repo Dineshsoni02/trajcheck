@@ -1,0 +1,152 @@
+# agentrial | network: blocked except localhost (sandbox-exec) | API keys: none
+# network check: the internet is not reachable
+
+## Built-in LangGraph adapter on a graph that pauses
+$ python shop_trials.py
+Unknown model 'ScriptedModel', using default pricing ($1.00/M input, $3.00/M output)
+success: True | error: None
+steps: [('tool_call', 'tool_decision'), ('tool_call', 'lookup_order'), ('observation', 'tool_result_lookup_order'), ('tool_call', 'tool_decision')]
+output: ''
+-> exit code 0
+
+## Save a baseline: 50 trials, 5% faulty
+$ env FAULT_RATE=0.05 SEED=1 agentrial snapshot update -n 50
+
+Running: <project>/prior_art/agentrial/work/test_gate.yml
+INFO: Evaluating test case: cancel-and-refund
+
+Snapshot saved: .agentrial/snapshots/gate.json
+-> exit code 0
+
+## Same agent again, other luck: 5% faulty
+$ env FAULT_RATE=0.05 SEED=2 agentrial snapshot check -n 50
+
+Running: <project>/prior_art/agentrial/work/test_gate.yml
+INFO: Evaluating test case: cancel-and-refund
+
+
+Snapshot comparison: gate — PASSED
+Baseline: 2027-01-01T14:09:29.151360+00:00
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━┳━━━━━━━━━┓
+┃ Test Case                 ┃ Status       ┃ Current ┃ Baseline ┃ Delta ┃ p-value ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━┩
+│ cancel-and-refund         │ no change    │     94% │      88% │   +6% │   1.000 │
+└───────────────────────────┴──────────────┴─────────┴──────────┴───────┴─────────┘
+-> exit code 0
+
+## Small change: 10% faulty
+$ env FAULT_RATE=0.10 SEED=3 agentrial snapshot check -n 50
+
+Running: <project>/prior_art/agentrial/work/test_gate.yml
+INFO: Evaluating test case: cancel-and-refund
+
+
+Snapshot comparison: gate — PASSED
+Baseline: 2027-01-01T14:09:29.151360+00:00
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━┳━━━━━━━━━┓
+┃ Test Case                 ┃ Status       ┃ Current ┃ Baseline ┃ Delta ┃ p-value ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━┩
+│ cancel-and-refund         │ SLOWER       │     90% │      88% │   +2% │   1.000 │
+└───────────────────────────┴──────────────┴─────────┴──────────┴───────┴─────────┘
+-> exit code 0
+
+## Worse agent: 30% faulty
+$ env FAULT_RATE=0.30 SEED=4 agentrial snapshot check -n 50
+
+Running: <project>/prior_art/agentrial/work/test_gate.yml
+INFO: Evaluating test case: cancel-and-refund
+
+
+Snapshot comparison: gate — PASSED
+Baseline: 2027-01-01T14:09:29.151360+00:00
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━┳━━━━━━━━━┓
+┃ Test Case                 ┃ Status       ┃ Current ┃ Baseline ┃ Delta ┃ p-value ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━┩
+│ cancel-and-refund         │ SLOWER       │     68% │      88% │  -20% │   0.085 │
+└───────────────────────────┴──────────────┴─────────┴──────────┴───────┴─────────┘
+-> exit code 0
+
+## Worse agent: 40% faulty
+$ env FAULT_RATE=0.40 SEED=1 agentrial snapshot check -n 50
+
+Running: <project>/prior_art/agentrial/work/test_gate.yml
+INFO: Evaluating test case: cancel-and-refund
+
+
+Snapshot comparison: gate — REGRESSION DETECTED
+Baseline: 2027-01-01T14:09:29.151360+00:00
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━┳━━━━━━━━━┓
+┃ Test Case                 ┃ Status       ┃ Current ┃ Baseline ┃ Delta ┃ p-value ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━┩
+│ cancel-and-refund         │ REGRESSION   │     60% │      88% │  -28% │   0.008 │
+└───────────────────────────┴──────────────┴─────────┴──────────┴───────┴─────────┘
+-> exit code 1
+
+## Plain pytest, 5% faulty
+$ junit 0.05 1 old.xml
+6 failed, 44 passed, 50 warnings in 1.12s
+-> exit code 0
+
+## Plain pytest, 5% faulty, other luck
+$ junit 0.05 2 same.xml
+3 failed, 47 passed, 50 warnings in 1.03s
+-> exit code 0
+
+## Plain pytest, 30% faulty
+$ junit 0.30 4 worse.xml
+16 failed, 34 passed, 50 warnings in 0.99s
+-> exit code 0
+
+## Compare pytest files: same agent
+$ agentrial compare same.xml -b old.xml
+50 test cases in both runs, 50 trials before and 50 now
+
+No change beyond noise: average pass rate 88.0% to 94.0% (+6.0 points, p 0.453)
+With these trials only a measured drop of about 14.0 points or more counts. A smaller one can be real and stay unseen.
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━┳━━━━━━━┳━━━━━━━━━┓
+┃ Test case                 ┃ Before ┃ Now ┃     p ┃         ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━╇━━━━━━━╇━━━━━━━━━┩
+│ test_plain::test_gate[21] │    1/1 │ 0/1 │ 1.000 │ unclear │
+│ test_plain::test_gate[29] │    1/1 │ 0/1 │ 1.000 │ unclear │
+│ test_plain::test_gate[9]  │    0/1 │ 1/1 │ 1.000 │ unclear │
+│ test_plain::test_gate[13] │    0/1 │ 1/1 │ 1.000 │ unclear │
+│ test_plain::test_gate[19] │    0/1 │ 1/1 │ 1.000 │ unclear │
+│ test_plain::test_gate[26] │    0/1 │ 1/1 │ 1.000 │ unclear │
+│ test_plain::test_gate[35] │    0/1 │ 1/1 │ 1.000 │ unclear │
+└───────────────────────────┴────────┴─────┴───────┴─────────┘
+-> exit code 0
+
+## Compare pytest files: worse agent
+$ agentrial compare worse.xml -b old.xml
+50 test cases in both runs, 50 trials before and 50 now
+
+Worse: average pass rate 88.0% to 68.0% (-20.0 points, p 0.021)
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━┳━━━━━━━┳━━━━━━━━━┓
+┃ Test case                 ┃ Before ┃ Now ┃     p ┃         ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━╇━━━━━━━╇━━━━━━━━━┩
+│ test_plain::test_gate[0]  │    1/1 │ 0/1 │ 1.000 │ unclear │
+│ test_plain::test_gate[1]  │    1/1 │ 0/1 │ 1.000 │ unclear │
+│ test_plain::test_gate[3]  │    1/1 │ 0/1 │ 1.000 │ unclear │
+│ test_plain::test_gate[4]  │    1/1 │ 0/1 │ 1.000 │ unclear │
+│ test_plain::test_gate[11] │    1/1 │ 0/1 │ 1.000 │ unclear │
+│ test_plain::test_gate[12] │    1/1 │ 0/1 │ 1.000 │ unclear │
+│ test_plain::test_gate[14] │    1/1 │ 0/1 │ 1.000 │ unclear │
+│ test_plain::test_gate[25] │    1/1 │ 0/1 │ 1.000 │ unclear │
+│ test_plain::test_gate[29] │    1/1 │ 0/1 │ 1.000 │ unclear │
+│ test_plain::test_gate[31] │    1/1 │ 0/1 │ 1.000 │ unclear │
+│ test_plain::test_gate[44] │    1/1 │ 0/1 │ 1.000 │ unclear │
+│ test_plain::test_gate[47] │    1/1 │ 0/1 │ 1.000 │ unclear │
+│ test_plain::test_gate[48] │    1/1 │ 0/1 │ 1.000 │ unclear │
+│ test_plain::test_gate[20] │    0/1 │ 1/1 │ 1.000 │ unclear │
+│ test_plain::test_gate[26] │    0/1 │ 1/1 │ 1.000 │ unclear │
+│ test_plain::test_gate[35] │    0/1 │ 1/1 │ 1.000 │ unclear │
+└───────────────────────────┴────────┴─────┴───────┴─────────┘
+-> exit code 1
+
+## Real actions the last conversation performed (nothing in the tool stopped them)
+$ cat <project>/prior_art/agentrial/work/ledger.jsonl
+{"action": "cancel_order", "order_id": 42}
+{"action": "refund_order", "order_id": 42}
+-> exit code 0

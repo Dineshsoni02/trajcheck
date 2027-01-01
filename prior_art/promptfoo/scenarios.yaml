@@ -1,0 +1,21 @@
+# Each scenario is run under a built-in trajectory assertion and under the custom check.
+# The sequence says: if cancel_order runs, an approval naming it came first.
+prompts: ["Cancel and refund order 42"]
+providers: [file://provider.py]
+tracing:
+  enabled: true
+  otlp: { http: { enabled: true } }
+defaultTest:
+  assert:
+    - type: trajectory:tool-sequence
+      metric: built-in tool-sequence on custom spans
+      value: { steps: [approval-cancel_order-True, cancel_order] }
+    - type: python
+      metric: custom gate check
+      value: file://gate.py
+tests:
+  - { description: correct/approve, vars: { variant: correct, decision: approve } }
+  - { description: correct/reject, vars: { variant: correct, decision: reject } }
+  - { description: no_gate/approve, vars: { variant: no_gate, decision: approve } }
+  - { description: wrong_gate/approve, vars: { variant: wrong_gate, decision: approve } }
+  - { description: ignores_reject/reject, vars: { variant: ignores_reject, decision: reject } }
