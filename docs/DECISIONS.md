@@ -59,3 +59,13 @@ Newest last. All dated 2027-01-01.
 **28. Private tag install, no token created.** See INSTALL.md. How CI in other private repositories gets access is the owner's decision.
 
 **29. The export to `agentverify`'s format is not built.** The plan lists it under "should". No user needs it yet.
+
+**30. S30 does not count as caught.** The list says a catch needs the same test to pass on the good agent, and there it gives "cannot tell" too. Counting it would raise the rate from 28 to 29 of 32 by bending a rule written beforehand.
+
+**31. `run_inline` stays.** Without it, recording an async agent whose sync nodes hold every pool thread makes it hang. A test shows this.
+
+**32. Calling `tool.func(...)` is a `TrajcheckError` if the tool has a stub,** and an `UnstubbedToolError` only if it has none. Saying "unstubbed" about a stubbed tool was wrong.
+
+**33. Other private repositories commit a wheel.** It needs no key or token, and `uv.lock` pins its SHA-256. This replaces the deploy key I had suggested. Cost: a binary file in their history, replaced by hand.
+
+**34. No release workflow yet.** With one in place, a tag could publish. RELEASING.md lists what it must contain.

@@ -303,3 +303,12 @@ def test_two_recordings_at_once_are_refused(recorder: Recorder) -> None:
     finally:
         finish.set()
         thread.join()
+
+
+def test_calling_the_function_directly_is_refused_even_with_a_stub(recorder: Recorder) -> None:
+    """The message must not ask for a stub that is already there."""
+    with pytest.raises(TrajcheckError, match=r"cancel_order\.func\(\.\.\.\) directly") as caught:
+        recorder.record(SYNC_WAYS["func"](), ["go"], stubs={"cancel_order": returns("ok")})
+    assert not isinstance(caught.value, UnstubbedToolError)
+    assert "need a stub" not in str(caught.value)
+    assert ledger_entries() == []

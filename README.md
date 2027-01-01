@@ -2,6 +2,8 @@
 
 Tests that a LangGraph agent asked a person before it did something risky.
 
+**It sees LangChain tools only.** A side effect in plain code inside a node is invisible to it.
+
 ```python
 def test_cancel_needs_approval(trajcheck):
     run = trajcheck.record(
@@ -14,7 +16,7 @@ def test_cancel_needs_approval(trajcheck):
     assert run.tool_runs("cancel_order")[0].args == {"order_id": 42}
 ```
 
-**Status: 0.1.0, private, early.** Not on PyPI.
+**Status: 0.1.1, private, early.** Not on PyPI.
 
 ## The problem
 
@@ -30,7 +32,7 @@ AssertionError: Gate check: failed. 2 risky tool run(s) checked.
 
 ## Set up
 
-[Install it from the git tag](docs/INSTALL.md), then declare your tools once in `conftest.py`:
+[Install it](docs/INSTALL.md) from the git tag or from a wheel, then declare your tools once in `conftest.py`:
 
 ```python
 import pytest
@@ -71,7 +73,7 @@ Also: `arecord` for async graphs, `expect="paused"` or `"error"` for runs that s
 
 ## Limits
 
-- **Only LangChain tools are seen.** A side effect in plain code inside a node is invisible.
+- Only LangChain tools are seen, as said at the top. Calling `tool.func(...)` of a risky tool is refused.
 - A tool missing from `risky` is not checked. trajcheck cannot know that it is risky.
 - What a tool does before a pause inside itself is not seen.
 - `run.save` replaces keys, emails and phone numbers by pattern. **Patterns miss things**, such as names and addresses. Test output on the screen or in CI logs is not redacted at all. Use made-up data.
@@ -82,7 +84,13 @@ Also: `arecord` for async graphs, `expect="paused"` or `"error"` for runs that s
 
 On 33 hard cases, listed before the recorder was written, trajcheck was right on 33 and a [34-line script](prior_art/shared/recording.py) on 19. The [full table](docs/HARD-CASE-RESULTS.md) has both. I wrote the cases and the tool, so this shows that it handles the cases I thought of.
 
-A suite of [32 seeded faults](docs/SEEDED-FAULTS.md) is written and **not run yet**.
+On [32 seeded faults](docs/SEEDED-FAULTS.md), listed before the gate check was written, it [caught 28](docs/SEEDED-FAULT-RESULTS.md). It misses a risky tool nobody marked as risky, a tool that acts before its own pause, and a side effect in plain code. For a tool that pauses inside itself, a rejection always gives "cannot tell", so a fault there is not told apart from correct behaviour.
+
+On 21 correct agents it raised no false alarm for 19. The other two always fail the check, as forecast: the rejection just mentioned, and an agent that adds an argument the person was not shown.
+
+A reviewer who did not write the library added [16 more agents](docs/REVIEWER-RESULTS.md). All came out as the reviewer expected.
+
+Recording one approved call added [0.4 to 0.8 ms](docs/OVERHEAD.md) of processor time on my machine.
 
 ## Why not an existing tool
 

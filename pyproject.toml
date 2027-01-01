@@ -1,6 +1,6 @@
 [project]
 name = "trajcheck"
-version = "0.1.0"
+version = "0.1.1"
 description = "Check in pytest that a LangGraph agent asked a person before doing something risky."
 readme = "README.md"
 license = "MIT"

@@ -3,6 +3,7 @@
 import asyncio
 import contextlib
 import operator
+from concurrent.futures import ThreadPoolExecutor
 from typing import Annotated, Any, TypedDict
 
 import pytest
@@ -606,3 +607,31 @@ def test_langgraph_reports_a_subgraph_pause_at_every_level() -> None:
     in_subgraph().invoke({"messages": []}, config)
     assert len(raised) > 1
     assert len(set(raised)) == 1
+
+
+def test_recording_needs_no_free_pool_thread() -> None:
+    """An agent whose sync nodes wait for async work holds all pool threads. It must not hang."""
+
+    async def main(record: bool) -> None:
+        loop = asyncio.get_running_loop()
+        loop.set_default_executor(ThreadPoolExecutor(max_workers=1))
+
+        def waits(state: State) -> dict[str, Any]:
+            call = lookup.ainvoke({"order_id": 42})
+            asyncio.run_coroutine_threadsafe(call, loop).result(timeout=5)
+            return {}
+
+        @tool("lookup_order")
+        async def lookup(order_id: int) -> str:
+            """Look an order up."""
+            return "paid"
+
+        graph = line(("waits", waits))
+        if record:
+            run = await Recorder([lookup], []).arecord(graph, ["go"])
+            assert len(run.tool_runs("lookup_order")) == 1
+        else:
+            await graph.ainvoke({"messages": []}, {"configurable": {"thread_id": "1"}})
+
+    asyncio.run(main(record=False))  # the agent alone is fine
+    asyncio.run(main(record=True))

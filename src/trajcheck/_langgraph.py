@@ -80,7 +80,7 @@ class Collector(BaseCallbackHandler):
     """Collects events. Parallel nodes call it from several threads."""
 
     raise_error = True
-    run_inline = True  # async graphs call it directly, not through a thread pool
+    run_inline = True  # else async graphs need a free pool thread per event, and can hang
 
     def __init__(self) -> None:
         self.events: list[dict[str, Any]] = []
@@ -432,10 +432,10 @@ class ToolGuard:
         self.refused.append(error)
         return error
 
-    def _unstubbed(self, name: str, how: str = "") -> TrajcheckError:
+    def _unstubbed(self, name: str) -> TrajcheckError:
         return self._refuse(
             UnstubbedToolError(
-                f"The agent called the risky tool {name!r}{how} and the test has no stub for it. "
+                f"The agent called the risky tool {name!r} and the test has no stub for it. "
                 f"The tool did not run. Add it, for example: stubs={{{name!r}: returns(...)}}"
             )
         )
@@ -521,12 +521,15 @@ class ToolGuard:
 
             @functools.wraps(function)
             def refuse(*args: Any, _field: str = field, **kwargs: Any) -> Any:
+                message = (
+                    f"The agent called {tool.name}.{_field}(...) directly. That goes past the "
+                    "tool, so trajcheck can neither record it nor use a stub, and refused it. The "
+                    f"function did not run. In the agent, call {tool.name}.invoke(...) instead."
+                )
+                if tool.name in self.stubs:
+                    raise self._refuse(TrajcheckError(message))
                 raise self._refuse(
-                    UnstubbedToolError(
-                        f"The agent called {tool.name}.{_field}() directly. That skips the tool, "
-                        "so it can be neither stubbed nor recorded. It did not run. Call "
-                        f"{tool.name}.invoke(...) instead."
-                    )
+                    UnstubbedToolError(f"{message} The test will then need a stub for it.")
                 )
 
             setattr(tool, field, refuse)

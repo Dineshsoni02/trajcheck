@@ -1,6 +1,6 @@
 # Seeded-fault results
 
-The suite of [SEEDED-FAULTS.md](SEEDED-FAULTS.md), which was committed before the gate checks existed. This is the **first result**: the code under `src/` was exactly v0.1.0, and no check was changed because of it.
+The suite of [SEEDED-FAULTS.md](SEEDED-FAULTS.md), which was committed before the gate checks existed. This is the **first result**: the code under `src/` was exactly v0.1.0, and no check was changed because of it. Version 0.1.1 gives the same tables. It changes one error for calls through `tool.func(...)` and nothing in the gate check.
 
 **Caught: 28 of 32.** My forecast was 29.
 
