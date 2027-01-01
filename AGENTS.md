@@ -1,6 +1,6 @@
 # Notes for coding agents
 
-- Read `docs/PRIOR_ART.md` and `docs/DECISIONS.md` first. Do not build the recorder, checks, stubs or a command line until the user has chosen the scope.
+- Scope A is fixed: see plan table "What we do not build" in `docs/DECISIONS.md` (14) and `docs/PRIOR_ART.md`. Do not add trials, baselines, judges, record/replay, a command line or a viewer.
 - Before finishing, run: `uv run ruff check && uv run ruff format --check && uv run mypy && uv run pytest`.
 - Tests must pass with no API key and no network.
 - Look up current docs before using a library API.
@@ -11,3 +11,5 @@
 - `prior_art/` is evidence, not product code. Nothing in `src/` may import it. Its tools never become dependencies of `trajcheck` by accident.
 - Turn on the secret check once per clone: `git config core.hooksPath .githooks` (needs `gitleaks`).
 - No AI attribution in commits.
+- Only `src/trajcheck/_langgraph.py` may import LangGraph, or LangChain internals. Run the version matrix after changing it.
+- Do not edit the lists in `docs/HARD-CASES.md` or `docs/SEEDED-FAULTS.md` without a dated note in them.

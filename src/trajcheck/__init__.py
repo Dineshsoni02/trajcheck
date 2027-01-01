@@ -1,5 +1,8 @@
-"""trajcheck: approval-gate checks for LangGraph agents. So far only the trajectory schema."""
+"""trajcheck: check that a LangGraph agent asked a person before doing something risky."""
 
+from trajcheck.answers import Answer, approve, edit, reject
+from trajcheck.errors import TrajcheckError, UnstubbedToolError, UnusedStubWarning
+from trajcheck.recorder import Recorder, Run
 from trajcheck.schema import (
     SCHEMA_VERSION,
     Decision,
@@ -20,9 +23,11 @@ from trajcheck.schema import (
     happens_before,
     parse_trajectory,
 )
+from trajcheck.stubs import Stub, calls, fails, returns, runs_for_real
 
 __all__ = [
     "SCHEMA_VERSION",
+    "Answer",
     "Decision",
     "ErrorInfo",
     "Event",
@@ -30,14 +35,27 @@ __all__ = [
     "ModelMessage",
     "NodeRun",
     "Pause",
+    "Recorder",
     "Resume",
+    "Run",
+    "Stub",
     "ToolCall",
     "ToolRequest",
     "ToolRun",
+    "TrajcheckError",
     "Trajectory",
+    "UnstubbedToolError",
     "UnsupportedSchemaVersionError",
+    "UnusedStubWarning",
     "Usage",
     "UserMessage",
+    "approve",
+    "calls",
+    "edit",
+    "fails",
     "happens_before",
     "parse_trajectory",
+    "reject",
+    "returns",
+    "runs_for_real",
 ]

@@ -27,3 +27,19 @@ Newest last. All dated 2027-01-01.
 **12. Gitleaks runs as a pinned, checksum-verified binary in CI,** not through its GitHub Action. One less third-party action to trust.
 
 **13. Version 0.0.0 with the classifier `Private :: Do Not Upload`.** PyPI refuses packages with that classifier, so a release cannot happen by accident.
+
+**14. Scope A confirmed by the user.** A small recorder, gate checks and fail-closed stubs. Decision 11 (LangGraph as a development dependency only) is replaced: the recorder needs `langgraph` and `langchain-core` at run time. They are what its users already have.
+
+**15. LangGraph 1.1.6 to 1.3.x.** With the other packages at their newest versions, 1.0.0, 1.0.10, 1.1.0 and 1.1.3 failed on import inside LangGraph's own packages. 1.1.6 is the lowest version I ran successfully. CI runs seven versions, including all lower bounds together. The upper bound is a promise not to claim untested versions; it must be raised by hand.
+
+**16. Tools are guarded by replacing `BaseTool.run` and `arun` while recording.** Callbacks alone miss `tool.run()` inside a node, and cannot put a stub in place. Cost: a global change during a recording, so one recording at a time per process.
+
+**17. Every tool must be declared, not only risky ones.** An undeclared tool is refused. That catches a new risky tool nobody added to the list, and misspelled names. Cost: a longer list in the test setup.
+
+**18. `runs_for_real()` exists.** A tool that pauses inside itself cannot be stubbed without removing its pause. The opt-in is visible in the test. Forgetting it is still an error.
+
+**19. Answers state their meaning.** `approve(sends=True)` says both what the graph receives and that it means yes. Otherwise a project's own resume format would need a second reader function.
+
+**20. A run must end as expected.** `expect` is `completed` unless the test says otherwise, so a paused or crashed agent cannot pass by accident.
+
+**21. A second run after success is not a retry.** If a node fails after its tool succeeded, LangGraph runs the tool again: a real second action. Only a call that failed before is marked as retried.

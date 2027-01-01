@@ -2,7 +2,7 @@
 
 A trajectory is the ordered record of one trial of an agent. The models are in `src/trajcheck/schema.py`. The JSON Schema is in `docs/trajectory.v1.schema.json`; a test fails if the two differ.
 
-**Status:** a draft until the M1 recorder has produced real trajectories. Nothing writes this format yet.
+**Status:** written by the recorder. Real recordings needed one correction to `happens_before` (see "Versions") and none to the fields.
 
 ## Top level
 
@@ -62,29 +62,41 @@ Parallel work has no order, and the schema must not invent one. `seq` is only th
 2. Otherwise, at the first frame that differs: a different `step` decides the order; the same `step` with a different `task` means parallel, so no order.
 3. Otherwise both are in the same strand, and `seq` decides.
 
+If an event inside the graph has an empty `path`, its place is unknown, and it has no order with other work in its segment. That happens for a tool called from a thread that does not carry LangGraph's context.
+
+If one node or tool calls several graphs, each of those graph runs gets a frame of its own, because their step numbers all start again. The recorder claims no order between them.
+
 Several tool calls from one model message each get their own frame with the same step, even if a node ran them one after another. This matches the plan: parallel calls have no order between them.
 
 ## What the JSON may hold
 
 Only plain JSON values. NaN, infinity, sets, bytes and objects are refused, so a file always loads back identical. The recorder must convert richer tool results. Unknown fields are refused.
 
-**Trajectories can hold secrets and personal data.** The schema does not redact. That is why there is no "save to file" function yet: it arrives with redaction in M1.
+**Trajectories can hold secrets and personal data.** The schema does not redact.
 
 ## Versions
 
 - `parse_trajectory` reads `trajectory.v1` only. For anything else it raises `UnsupportedSchemaVersionError`, naming both versions.
 - Any change to the format, even a new optional field, needs a new version: older releases refuse unknown fields. Each change gets a note here on how to migrate.
 
-## Facts about LangGraph 1.3.6 behind these choices
+Changes before the first tag, both on 2027-01-01:
 
-Checked with small throwaway graphs on 2027-01-01. They are not automated tests yet; M1 should add them.
+- `happens_before` no longer uses `seq` for events whose place in the graph is unknown.
+- `pause_id` and `task` are short names such as `pause:1` and `execute:1`, unique within one trajectory. LangGraph's own ids change on every run, which made two recordings impossible to compare.
 
-| Fact | Effect |
-|---|---|
-| After a resume, the step number and task id are the same as before the pause | `segment` is needed to tell before from after |
-| A pause in a subgraph is reported twice, with the same id | The recorder must keep one. The schema refuses a second open pause with the same id |
-| After a resume, parallel nodes that had already finished show up in the task stream again as started | The recorder must not count them as new runs |
-| A node attempt that failed and was retried is **not** in the task stream. Callbacks do see it | The recorder needs callbacks, not only the stream |
+## Facts about LangGraph behind these choices
+
+Each is an automated test, run on every supported version.
+
+| Fact | Effect | Test |
+|---|---|---|
+| After a resume, the step number and task are the same as before the pause | `segment` is needed to tell before from after | `test_langgraph_keeps_step_and_task_after_a_resume` |
+| A pause in a subgraph is reported at every level, with the same id | The recorder keeps the innermost one | `test_langgraph_reports_a_subgraph_pause_at_every_level` |
+| After a resume, finished parallel nodes appear in the task stream again | The recorder uses callbacks, which are not called for them | `test_langgraph_task_stream_shows_finished_work_again_after_a_resume` |
+| A failed attempt that was retried is not in the task stream | The same | `test_langgraph_task_stream_hides_a_retried_attempt` |
+| `tool.run()` inside a node does not reach the graph's callbacks | The recorder also hooks into `BaseTool.run` and `arun` | `test_langgraph_calls_no_callbacks_for_a_tool_started_with_run` |
+
+One more, seen in the version matrix: on LangGraph 1.2.0 and 1.2.12 the saved state still lists answered pauses, and can look finished while the graph waits. On 1.2.25 it does not. So the recorder reads open pauses from the graph's output. `test_a_node_that_asks_again_after_a_bad_answer` covers it.
 
 ## Not covered
 

@@ -38,6 +38,39 @@ jobs:
           uv build
           uv run --isolated --no-project --with dist/*.whl python -c "import trajcheck; print(trajcheck.SCHEMA_VERSION)"
 
+  langgraph:
+    name: langgraph ${{ matrix.langgraph }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The lowest versions that pyproject.toml allows, all together.
+          - langgraph: "1.1.6"
+            python-version: "3.11"
+            others: langgraph-prebuilt==1.0.13 langchain-core==1.4.7 langchain==1.2.15 pydantic==2.12.0
+          - { langgraph: "1.1.10", python-version: "3.12", others: langchain }
+          - { langgraph: "1.2.0", python-version: "3.12", others: langchain }
+          - { langgraph: "1.2.12", python-version: "3.12", others: langchain }
+          - { langgraph: "1.2.25", python-version: "3.13", others: langchain }
+          - { langgraph: "1.3.0", python-version: "3.13", others: langchain }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.6"
+          python-version: ${{ matrix.python-version }}
+      - run: uv sync --locked
+      - run: uv pip install "langgraph==$LANGGRAPH" $OTHERS
+        env:
+          LANGGRAPH: ${{ matrix.langgraph }}
+          OTHERS: ${{ matrix.others }}
+      - run: uv pip list
+      - run: uv run --no-sync pytest
+
   security:
     runs-on: ubuntu-latest
     timeout-minutes: 10

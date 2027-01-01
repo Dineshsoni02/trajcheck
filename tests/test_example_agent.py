@@ -13,13 +13,6 @@ from shop_agent import (
 CANCEL, REFUND = "cancel_order", "refund_order"
 
 
-@pytest.fixture(autouse=True)
-def ledger(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    path = tmp_path / "ledger.jsonl"
-    monkeypatch.setenv("SHOP_LEDGER", str(path))
-    return path
-
-
 def actions() -> list[str]:
     return [entry["action"] for entry in ledger_entries()]
 
